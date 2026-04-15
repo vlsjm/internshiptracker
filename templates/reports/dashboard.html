@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Reports - Internship Hours Tracker{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div>
+        <h1 class="text-3xl font-bold text-gray-900">Reports</h1>
+        <p class="text-gray-600 mt-2">Generate and download your internship reports</p>
+    </div>
+
+    <!-- Report Generation Options -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Daily Report -->
+        <a href="{% url 'reports:generate_daily' %}" class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition">
+            <div class="text-4xl mb-3"><i class="fas fa-list text-blue-600"></i></div>
+            <h3 class="text-xl font-semibold text-gray-900 mb-2">Daily Log Report</h3>
+            <p class="text-gray-600 text-sm mb-4">Export a single day's work log with details and hours</p>
+            <div class="text-blue-600 font-semibold text-sm">Generate Report →</div>
+        </a>
+
+        <!-- Summary Report -->
+        <a href="{% url 'reports:generate_summary' %}" class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition">
+            <div class="text-4xl mb-3"><i class="fas fa-chart-bar text-purple-600"></i></div>
+            <h3 class="text-xl font-semibold text-gray-900 mb-2">Summary Report</h3>
+            <p class="text-gray-600 text-sm mb-4">Generate a comprehensive report for a date range</p>
+            <div class="text-blue-600 font-semibold text-sm">Generate Report →</div>
+        </a>
+
+        <!-- Timesheet -->
+        <a href="{% url 'reports:generate_timesheet' %}" class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition">
+            <div class="text-4xl mb-3"><i class="fas fa-calendar-alt text-green-600"></i></div>
+            <h3 class="text-xl font-semibold text-gray-900 mb-2">Monthly Timesheet</h3>
+            <p class="text-gray-600 text-sm mb-4">Create a professional monthly timesheet for printing or export</p>
+            <div class="text-blue-600 font-semibold text-sm">Generate Timesheet →</div>
+        </a>
+    </div>
+
+    <!-- Export Formats Info -->
+    <div class="bg-blue-50 border border-blue-200 rounded-lg p-6">
+        <h3 class="font-semibold text-blue-900 mb-3"><i class="fas fa-download text-blue-900"></i> Available Formats</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <p class="font-semibold text-blue-900">CSV</p>
+                <p class="text-blue-800 text-sm">Spreadsheet format, easily imported into Excel or Google Sheets</p>
+            </div>
+            <div>
+                <p class="font-semibold text-blue-900">PDF (Coming Soon)</p>
+                <p class="text-blue-800 text-sm">Professional formatted document perfect for portfolios</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Previous Reports -->
+    {% if reports %}
+    <div class="bg-white rounded-lg shadow overflow-hidden">
+        <div class="p-6 border-b border-gray-200">
+            <h2 class="text-xl font-semibold text-gray-900">Your Reports</h2>
+        </div>
+        <div class="divide-y divide-gray-200">
+            {% for report in reports %}
+            <div class="p-6 flex justify-between items-center hover:bg-gray-50 transition">
+                <div>
+                    <h4 class="font-semibold text-gray-900">{{ report.get_report_type_display }}</h4>
+                    <p class="text-gray-600 text-sm">
+                        {{ report.start_date }} to {{ report.end_date }} 
+                        <span class="text-xs bg-gray-100 px-2 py-1 rounded mx-1">{{ report.get_format_display }}</span>
+                    </p>
+                    <p class="text-gray-600 text-xs mt-1">Generated {{ report.created_at|date:"M d, Y" }}</p>
+                </div>
+                <div class="flex gap-2">
+                    <a href="{% url 'reports:view_report' report.pk %}" class="px-4 py-2 bg-blue-600 text-white rounded text-sm hover:bg-blue-700">
+                        Download
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% else %}
+    <div class="bg-gray-50 border border-gray-200 rounded-lg p-6 text-center">
+        <p class="text-gray-600 font-medium">No reports generated yet</p>
+        <p class="text-gray-600 text-sm mt-1">Create your first report using the options above</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

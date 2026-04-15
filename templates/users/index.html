@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Internship Hours Tracker{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <!-- Hero Section -->
+    <div class="py-12 md:py-16 space-y-6 text-center">
+        <h1 class="text-4xl md:text-5xl font-bold text-gray-900 leading-tight">
+            Track Your <span class="text-red-600">Internship Hours</span>
+        </h1>
+        <p class="text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed">
+            Simple, efficient time tracking for interns. Log your hours, monitor progress, and stay on track with your internship requirements.
+        </p>
+    </div>
+
+    <!-- Key Benefits (Minimal list) -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 py-8">
+        <div class="space-y-2">
+            <div class="text-3xl">⏱️</div>
+            <h3 class="font-semibold text-gray-900">Quick Logging</h3>
+            <p class="text-sm text-gray-600">Log hours in seconds with flexible time entry options</p>
+        </div>
+        <div class="space-y-2">
+            <div class="text-3xl">📊</div>
+            <h3 class="font-semibold text-gray-900">Real-Time Progress</h3>
+            <p class="text-sm text-gray-600">Track completion percentage and remaining hours instantly</p>
+        </div>
+        <div class="space-y-2">
+            <div class="text-3xl">✅</div>
+            <h3 class="font-semibold text-gray-900">Easy Management</h3>
+            <p class="text-sm text-gray-600">Edit, review, and organize your logs effortlessly</p>
+        </div>
+    </div>
+
+    <!-- CTA Buttons -->
+    <div class="flex flex-col sm:flex-row gap-4 justify-center pt-8">
+        <a href="{% url 'users:register' %}" class="px-8 py-3 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-lg transition text-center">
+            Get Started
+        </a>
+        <a href="{% url 'users:login' %}" class="px-8 py-3 bg-gray-100 hover:bg-gray-200 text-gray-900 font-semibold rounded-lg transition text-center">
+            Sign In
+        </a>
+    </div>
+
+    <!-- Footer -->
+    <div class="py-12 text-center border-t border-gray-200 mt-12">
+        <p class="text-sm text-gray-500">
+            © 2024 Internship Hours Tracker
+        </p>
+    </div>
+</div>
+{% endblock %}
