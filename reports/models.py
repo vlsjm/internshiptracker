@@ -10,11 +10,10 @@ class Report(models.Model):
     """
     
     REPORT_TYPE_CHOICES = [
-        ('daily', 'Daily Log Report'),
-        ('summary', 'Summary Report'),
         ('weekly', 'Weekly Report'),
         ('monthly', 'Monthly Report'),
         ('timesheet', 'Timesheet'),
+        ('journal', 'Journal Report'),
     ]
     
     FORMAT_CHOICES = [

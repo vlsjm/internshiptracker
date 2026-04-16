@@ -56,7 +56,7 @@ def log_hours(request):
 def logs(request):
     """View hour logs organized by month with two tables (1-15, 16-31)."""
     # Get month parameter or default to current month
-    month_str = request.GET.get('month', timezone.now().date().replace(day=1).isoformat())
+    month_str = request.GET.get('month', '') or timezone.now().date().replace(day=1).isoformat()
     month_start, month_end = get_month_dates(month_str)
     
     # Get all logs for this month
@@ -120,9 +120,9 @@ def logs(request):
     return render(request, 'logging_app/logs.html', context)
 
 
-@login_required
+@intern_required
 def edit_log(request, pk):
-    """Edit an hour log entry."""
+    """Edit an hour log entry. Interns can only edit their own logs."""
     log = get_object_or_404(HourLog, pk=pk, intern=request.user)
     
     if not log.is_editable():
@@ -146,10 +146,10 @@ def edit_log(request, pk):
     return render(request, 'logging_app/log_hours.html', context)
 
 
-@login_required
+@intern_required
 @require_http_methods(['POST'])
 def delete_log(request, pk):
-    """Delete an hour log entry."""
+    """Delete an hour log entry. Interns can only delete their own draft logs."""
     log = get_object_or_404(HourLog, pk=pk, intern=request.user)
     
     if not log.is_editable():
@@ -158,22 +158,6 @@ def delete_log(request, pk):
     
     log.delete()
     messages.success(request, 'Log deleted successfully!')
-    return redirect('logging_app:logs')
-
-
-@login_required
-@require_http_methods(['POST'])
-def submit_log(request, pk):
-    """Submit a log for review."""
-    log = get_object_or_404(HourLog, pk=pk, intern=request.user)
-    
-    if not log.can_submit():
-        messages.error(request, 'This log cannot be submitted.')
-        return redirect('logging_app:logs')
-    
-    log.status = 'submitted'
-    log.save()
-    messages.success(request, 'Log submitted for review!')
     return redirect('logging_app:logs')
 
 

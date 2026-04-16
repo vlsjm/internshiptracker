@@ -63,7 +63,7 @@ class InternProfile(models.Model):
     course = models.CharField(max_length=255)
     company = models.CharField(max_length=255)
     department = models.CharField(max_length=255, blank=True)
-    required_hours = models.IntegerField(default=40)
+    required_hours = models.IntegerField(default=0)
     start_date = models.DateField(null=True, blank=True)
     end_date = models.DateField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -129,6 +129,56 @@ class AdminProfile(models.Model):
         return f"Admin: {self.user.get_full_name()}"
 
 
+class DaySchedule(models.Model):
+    """
+    Model to store the weekly schedule for an intern.
+    Each day of the week can have a start and end time.
+    """
+    
+    DAYS_OF_WEEK = [
+        ('monday', 'Monday'),
+        ('tuesday', 'Tuesday'),
+        ('wednesday', 'Wednesday'),
+        ('thursday', 'Thursday'),
+        ('friday', 'Friday'),
+        ('saturday', 'Saturday'),
+        ('sunday', 'Sunday'),
+    ]
+    
+    user = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='schedule_days')
+    day_of_week = models.CharField(max_length=20, choices=DAYS_OF_WEEK)
+    start_time = models.TimeField(null=True, blank=True)
+    end_time = models.TimeField(null=True, blank=True)
+    is_working_day = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    class Meta:
+        unique_together = ('user', 'day_of_week')
+        verbose_name = 'Day Schedule'
+        verbose_name_plural = 'Day Schedules'
+    
+    def __str__(self):
+        if self.is_working_day and self.start_time and self.end_time:
+            return f"{self.user.get_full_name()} - {self.get_day_of_week_display()}: {self.start_time.strftime('%I:%M %p')} - {self.end_time.strftime('%I:%M %p')}"
+        else:
+            return f"{self.user.get_full_name()} - {self.get_day_of_week_display()}: Off"
+    
+    def total_hours(self):
+        """Calculate total hours for the day."""
+        if not self.is_working_day or not self.start_time or not self.end_time:
+            return 0
+        from datetime import datetime, timedelta
+        dt_start = datetime.combine(datetime.today(), self.start_time)
+        dt_end = datetime.combine(datetime.today(), self.end_time)
+        
+        if dt_end < dt_start:
+            dt_end += timedelta(days=1)
+        
+        delta = dt_end - dt_start
+        return delta.total_seconds() / 3600
+
+
 # Signal handlers for automatic profile creation
 @receiver(post_save, sender=CustomUser)
 def create_user_profile(sender, instance, created, **kwargs):
@@ -136,6 +186,10 @@ def create_user_profile(sender, instance, created, **kwargs):
     if created:
         if instance.role == 'intern':
             InternProfile.objects.get_or_create(user=instance)
+            # Create default schedule for all days of the week
+            DAYS_OF_WEEK = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']
+            for day in DAYS_OF_WEEK:
+                DaySchedule.objects.get_or_create(user=instance, day_of_week=day)
         elif instance.role == 'supervisor':
             SupervisorProfile.objects.get_or_create(user=instance)
         elif instance.role == 'admin':

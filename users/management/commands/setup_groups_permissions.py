@@ -33,7 +33,6 @@ class Command(BaseCommand):
             (hourlog_ct, 'view_own_logs', 'Can view own hour logs'),
             (hourlog_ct, 'edit_own_logs', 'Can edit own draft logs'),
             (hourlog_ct, 'delete_own_logs', 'Can delete own draft logs'),
-            (hourlog_ct, 'submit_logs', 'Can submit logs for review'),
             (hourlog_ct, 'view_all_logs', 'Can view all hour logs'),
             (hourlog_ct, 'approve_logs', 'Can approve submitted logs'),
             (hourlog_ct, 'reject_logs', 'Can reject submitted logs'),
@@ -66,7 +65,6 @@ class Command(BaseCommand):
                 'view_own_logs',
                 'edit_own_logs',
                 'delete_own_logs',
-                'submit_logs',
                 'generate_reports',
                 'view_own_reports',
             ]
@@ -91,7 +89,6 @@ class Command(BaseCommand):
                 'view_own_logs',
                 'edit_own_logs',
                 'delete_own_logs',
-                'submit_logs',
                 'generate_reports',
                 'view_own_reports',
                 'view_all_logs',

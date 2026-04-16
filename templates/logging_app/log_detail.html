@@ -3,83 +3,98 @@
 {% block title %}Log Detail - Internship Hours Tracker{% endblock %}
 
 {% block content %}
-<div class="max-w-2xl mx-auto">
-    <!-- Header -->
-    <div class="flex justify-between items-start gap-4 mb-4">
+<div class="max-w-3xl mx-auto">
+    <!-- Header with Back Button -->
+    <div class="flex justify-between items-start gap-4 mb-6">
         <div>
-            <h1 class="text-2xl font-bold text-gray-900">Log Entry</h1>
-            <p class="text-red-600 font-medium text-sm">{{ log.date }}</p>
+            <h1 class="text-4xl font-black text-red-600 mb-2">Log Entry</h1>
+            <p class="text-gray-500 text-lg">{{ log.date }}</p>
         </div>
-        <a href="{% url 'logging_app:logs' %}" class="text-red-600 hover:text-red-700 font-semibold whitespace-nowrap">← Back</a>
+        <a href="{% url 'logging_app:logs' %}" class="text-blue-600 hover:text-blue-700 font-semibold whitespace-nowrap mt-1">
+            <i class="fas fa-arrow-left mr-1"></i>Back
+        </a>
     </div>
 
-    <!-- Main Content -->
-    <div class="bg-white rounded-lg shadow space-y-4 p-5 md:p-6">
+    <!-- Main Content Card -->
+    <div class="bg-white rounded-xl shadow-lg space-y-6 p-6 md:p-8">
         <!-- Status Badge -->
         <div class="flex justify-between items-center border-b border-gray-200 pb-4">
-            <h2 class="text-lg font-semibold text-gray-900">{{ log.date }}</h2>
-            <span class="inline-block px-3 py-1 font-semibold rounded-full text-xs
+            <h2 class="text-lg font-semibold text-gray-900">Work Session</h2>
+            {% if log.status != 'draft' %}
+            <span class="inline-block px-4 py-2 font-semibold rounded-full text-xs
                 {% if log.status == 'approved' %}bg-green-100 text-green-800
                 {% elif log.status == 'submitted' %}bg-yellow-100 text-yellow-800
                 {% elif log.status == 'rejected' %}bg-red-100 text-red-800
                 {% else %}bg-gray-100 text-gray-800{% endif %}">
                 {{ log.get_status_display }}
             </span>
+            {% endif %}
         </div>
 
         <!-- Time Information (Inline Grid) -->
         {% if log.logging_mode == 'single' %}
-        <div class="grid grid-cols-3 gap-2">
-            <div class="text-center">
-                <p class="text-gray-600 text-xs font-medium">Time In</p>
-                <p class="text-2xl font-bold text-red-600">{{ log.time_in }}</p>
+        <div class="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg p-6 border border-blue-200">
+            <div class="grid grid-cols-3 gap-4">
+                <div class="text-center">
+                    <p class="text-gray-600 text-xs font-medium uppercase tracking-wide">Time In</p>
+                    <p class="text-3xl font-bold text-blue-600 mt-2">{{ log.time_in }}</p>
+                </div>
+                <div class="border-l-2 border-r-2 border-blue-200"></div>
+                <div class="text-center">
+                    <p class="text-gray-600 text-xs font-medium uppercase tracking-wide">Time Out</p>
+                    <p class="text-3xl font-bold text-blue-600 mt-2">{{ log.time_out }}</p>
+                </div>
             </div>
-            <div class="text-center">
-                <p class="text-gray-600 text-xs font-medium">Time Out</p>
-                <p class="text-2xl font-bold text-red-600">{{ log.time_out }}</p>
-            </div>
-            <div class="text-center">
-                <p class="text-gray-600 text-xs font-medium">Total Hours</p>
-                <p class="text-2xl font-bold text-green-600">{{ log.total_hours }}</p>
+            <div class="mt-4 pt-4 border-t border-blue-200">
+                <div class="text-center">
+                    <p class="text-gray-600 text-xs font-medium uppercase tracking-wide">Total Hours</p>
+                    <p class="text-4xl font-bold text-green-600 mt-2">{{ log.total_hours }}</p>
+                </div>
             </div>
         </div>
-        <p class="text-xs text-red-700 bg-red-50 border-l-2 border-red-300 px-3 py-2 rounded">
-            <strong>Single Period:</strong> 1 hour auto-deducted for break
-        </p>
+        <div class="bg-red-50 px-4 py-3 rounded">
+            <p class="text-sm text-red-800"><strong>Break Deduction:</strong> 1 hour auto-deducted for break</p>
+        </div>
         {% else %}
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
-            <div class="text-center">
-                <p class="text-gray-600 text-xs font-medium">Morning In</p>
-                <p class="text-xl font-bold text-red-600">{{ log.time_in }}</p>
+        <div class="bg-gradient-to-br from-purple-50 to-indigo-50 rounded-lg p-6 border border-purple-200">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="text-center">
+                    <p class="text-gray-600 text-xs font-medium uppercase tracking-wide">Morning In</p>
+                    <p class="text-2xl font-bold text-purple-600 mt-2">{{ log.time_in }}</p>
+                </div>
+                <div class="text-center">
+                    <p class="text-gray-600 text-xs font-medium uppercase tracking-wide">Morning Out</p>
+                    <p class="text-2xl font-bold text-purple-600 mt-2">{{ log.time_out }}</p>
+                </div>
+                {% if log.time_in_afternoon %}
+                <div class="text-center">
+                    <p class="text-gray-600 text-xs font-medium uppercase tracking-wide">Afternoon In</p>
+                    <p class="text-2xl font-bold text-indigo-600 mt-2">{{ log.time_in_afternoon }}</p>
+                </div>
+                <div class="text-center">
+                    <p class="text-gray-600 text-xs font-medium uppercase tracking-wide">Afternoon Out</p>
+                    <p class="text-2xl font-bold text-indigo-600 mt-2">{{ log.time_out_afternoon }}</p>
+                </div>
+                {% endif %}
             </div>
-            <div class="text-center">
-                <p class="text-gray-600 text-xs font-medium">Morning Out</p>
-                <p class="text-xl font-bold text-red-600">{{ log.time_out }}</p>
-            </div>
-            {% if log.time_in_afternoon %}
-            <div class="text-center">
-                <p class="text-gray-600 text-xs font-medium">Afternoon In</p>
-                <p class="text-xl font-bold text-purple-600">{{ log.time_in_afternoon }}</p>
-            </div>
-            <div class="text-center">
-                <p class="text-gray-600 text-xs font-medium">Afternoon Out</p>
-                <p class="text-xl font-bold text-purple-600">{{ log.time_out_afternoon }}</p>
-            </div>
-            {% endif %}
-            <div class="text-center">
-                <p class="text-gray-600 text-xs font-medium">Total Hours</p>
-                <p class="text-xl font-bold text-green-600">{{ log.total_hours }}</p>
+            <div class="mt-4 pt-4 border-t border-purple-200">
+                <div class="text-center">
+                    <p class="text-gray-600 text-xs font-medium uppercase tracking-wide">Total Hours</p>
+                    <p class="text-4xl font-bold text-green-600 mt-2">{{ log.total_hours }}</p>
+                </div>
             </div>
         </div>
-        <p class="text-xs text-green-700 bg-green-50 border-l-2 border-green-300 px-3 py-2 rounded">
-            <strong>Split Shift:</strong> Hours summed as logged, no deduction
-        </p>
+        <div class="bg-green-50 px-4 py-3 rounded">
+            <p class="text-sm text-green-800"><strong>Split Shift:</strong> Hours summed as logged, no deduction</p>
+        </div>
         {% endif %}
 
         <!-- Description -->
-        <div class="border-t border-gray-200 pt-4">
-            <h3 class="font-semibold text-gray-900 text-sm mb-2">Task Description</h3>
-            <p class="text-gray-700 text-sm whitespace-pre-wrap leading-relaxed">{{ log.description }}</p>
+        <div class="pt-4">
+            <h3 class="font-semibold text-gray-900 text-sm mb-3 uppercase tracking-wide">Task Description</h3>
+            <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                <p class="text-gray-700 text-sm leading-relaxed whitespace-pre-wrap">{{ log.description }}</p>
+            </div>
         </div>
 
         <!-- Review Info (if reviewed) -->
@@ -99,38 +114,34 @@
         {% endif %}
 
         <!-- Metadata -->
-        <div class="border-t border-gray-200 pt-3 text-xs text-gray-500 space-y-0.5">
-            <p>Created: {{ log.created_at|date:"M d, Y H:i" }}</p>
-            <p>Updated: {{ log.updated_at|date:"M d, Y H:i" }}</p>
+        <div class="border-t border-gray-200 pt-4">
+            <h3 class="font-semibold text-gray-900 text-xs uppercase tracking-wide mb-3">Record Info</h3>
+            <div class="grid grid-cols-2 gap-4 text-sm text-gray-600">
+                <div>
+                    <p class="text-gray-500 text-xs uppercase tracking-wide">Created</p>
+                    <p class="text-gray-900 font-medium">{{ log.created_at|date:"M d, Y H:i" }}</p>
+                </div>
+                <div>
+                    <p class="text-gray-500 text-xs uppercase tracking-wide">Updated</p>
+                    <p class="text-gray-900 font-medium">{{ log.updated_at|date:"M d, Y H:i" }}</p>
+                </div>
+            </div>
         </div>
     </div>
 
     <!-- Actions -->
-    <div class="flex flex-col sm:flex-row gap-2 mt-4">
+    <div class="flex flex-col sm:flex-row gap-3 mt-6">
         {% if log.is_editable %}
-        <a href="{% url 'logging_app:edit_log' log.pk %}" class="flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-semibold rounded text-center text-sm transition">
-            <i class="fas fa-pencil mr-1"></i> Edit
+        <a href="{% url 'logging_app:edit_log' log.pk %}" class="flex-1 px-4 py-3 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-lg text-center text-sm transition shadow-sm">
+            <i class="fas fa-pencil mr-2"></i> Edit
         </a>
         <form method="post" action="{% url 'logging_app:delete_log' log.pk %}" style="flex: 1; display: contents;" onsubmit="return confirm('Delete this log?');">
             {% csrf_token %}
-            <button type="submit" class="flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-semibold rounded text-sm transition">
-                <i class="fas fa-trash mr-1"></i> Delete
+            <button type="submit" class="flex-1 px-4 py-3 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-lg text-sm transition shadow-sm">
+                <i class="fas fa-trash mr-2"></i> Delete
             </button>
         </form>
         {% endif %}
-
-        {% if log.can_submit %}
-        <form method="post" action="{% url 'logging_app:submit_log' log.pk %}" style="flex: 1; display: contents;">
-            {% csrf_token %}
-            <button type="submit" class="flex-1 px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-semibold rounded text-sm transition">
-                <i class="fas fa-check-circle mr-1"></i> Submit
-            </button>
-        </form>
-        {% endif %}
-
-        <a href="{% url 'logging_app:logs' %}" class="flex-1 px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-900 font-semibold rounded text-center text-sm transition">
-            ← Back
-        </a>
     </div>
 </div>
 {% endblock %}

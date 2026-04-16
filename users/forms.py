@@ -1,6 +1,6 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm, UserChangeForm
-from .models import CustomUser, InternProfile
+from .models import CustomUser, InternProfile, DaySchedule
 
 
 class CustomUserCreationForm(UserCreationForm):
@@ -36,6 +36,13 @@ class CustomUserCreationForm(UserCreationForm):
             'class': 'w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500',
             'placeholder': 'Confirm Password'
         })
+    
+    def clean_email(self):
+        """Validate that email is unique (since it becomes the username)."""
+        email = self.cleaned_data.get('email')
+        if email and CustomUser.objects.filter(email=email).exists():
+            raise forms.ValidationError('This email is already registered.')
+        return email
 
 
 class InternProfileForm(forms.ModelForm):
@@ -72,3 +79,37 @@ class InternProfileForm(forms.ModelForm):
                 'type': 'date'
             }),
         }
+
+
+class DayScheduleForm(forms.ModelForm):
+    """
+    Form for editing a single day's schedule.
+    """
+    class Meta:
+        model = DaySchedule
+        fields = ('day_of_week', 'is_working_day', 'start_time', 'end_time')
+        widgets = {
+            'day_of_week': forms.Select(attrs={
+                'class': 'w-full p-3 border border-gray-300 rounded-lg',
+                'disabled': 'disabled'  # Disable to prevent changing day of week
+            }),
+            'is_working_day': forms.CheckboxInput(attrs={
+                'class': 'h-4 w-4'
+            }),
+            'start_time': forms.TimeInput(attrs={
+                'class': 'w-full p-3 border border-gray-300 rounded-lg',
+                'type': 'time'
+            }),
+            'end_time': forms.TimeInput(attrs={
+                'class': 'w-full p-3 border border-gray-300 rounded-lg',
+                'type': 'time'
+            }),
+        }
+
+
+class ScheduleFormSet(forms.BaseModelFormSet):
+    """
+    FormSet for managing the entire weekly schedule at once.
+    """
+    pass
+

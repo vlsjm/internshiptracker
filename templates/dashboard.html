@@ -6,29 +6,61 @@
 <div class="space-y-6">
     <!-- Header -->
     <div class="text-left">
-        <p class="text-gray-900 text-sm font-semibold">Hello, {{ user.first_name }}</p>
+        <p class="text-gray-900 text-lg font-semibold">Hello, {{ user.first_name }}</p>
         <h1 class="text-4xl font-bold text-red-600 mt-1">{{ greeting }}</h1>
+        {% if alert_message %}
+        <p class="text-sm font-medium mt-2 {% if alert_status == 'ahead' %}text-green-600{% elif alert_status == 'on_track' %}text-blue-600{% elif alert_status == 'behind' %}text-orange-600{% elif alert_status == 'overdue' %}text-red-600{% else %}text-gray-600{% endif %}">{{ alert_message }}</p>
+        {% endif %}
     </div>
 
     {% if user.is_intern %}
     <!-- Intern Dashboard -->
     {% if profile %}
+    
     <!-- Progress Overview -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-
-
-
+    <div class="grid grid-cols-1 md:grid-cols-1 gap-2">
         <!-- Remaining Hours Card -->
-        <div class="bg-white rounded-lg shadow p-6">
+        <div class="bg-white rounded-lg shadow p-4">
             <div class="flex justify-between items-start">
                 <div>
-                    <p class="text-gray-600 text-sm font-medium">Remaining Hours</p>
-                    <p class="text-3xl font-bold text-orange-600 mt-2">{{ remaining_hours }}</p>
+                    <p class="text-gray-600 text-xs font-medium">Remaining Hours</p>
+                    <p class="text-2xl font-bold text-orange-600 mt-1">{{ remaining_hours }}</p>
                 </div>
-                <div class="text-3xl"><i class="fas fa-bullseye text-orange-600"></i></div>
+                <div class="text-2xl"><i class="fas fa-bullseye text-orange-600"></i></div>
             </div>
         </div>
     </div>
+
+    <!-- Days Overview -->
+    <div class="grid grid-cols-2 gap-2">
+        <!-- Days Remaining Card -->
+        {% if days_remaining is not None %}
+        <div class="bg-white rounded-lg shadow p-4">
+            <div class="flex justify-between items-start">
+                <div>
+                    <p class="text-gray-600 text-xs font-medium">Working Days Remaining</p>
+                    <p class="text-2xl font-bold {% if is_overdue %}text-red-600{% elif working_days_remaining < 5 %}text-orange-600{% else %}text-green-600{% endif %} mt-1">
+                        {% if is_overdue %}{{ days_overdue }} ago{% else %}{{ working_days_remaining }}{% endif %}
+                    </p>
+                    <p class="text-gray-500 text-xs mt-0.5">{{ end_date_formatted }}</p>
+                </div>
+                <div class="text-2xl"><i class="fas fa-calendar text-blue-600"></i></div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Logging Streak Card -->
+        <div class="bg-white rounded-lg shadow p-4">
+            <div class="flex justify-between items-start">
+                <div>
+                    <p class="text-gray-600 text-xs font-medium">Days Logged</p>
+                    <p class="text-2xl font-bold text-purple-600 mt-1">{{ total_unique_logged_days }}</p>
+                </div>
+                <div class="text-2xl"><i class="fas fa-fire text-purple-600"></i></div>
+            </div>
+        </div>
+    </div>
+
 
     <!-- Progress Score Card (Styled like image) -->
     <div class="bg-gradient-to-br from-red-500 to-red-600 rounded-lg shadow-lg p-8 relative overflow-hidden">
@@ -68,7 +100,43 @@
         </div>
     </div>
 
+    <!-- Profile Context Card -->
+    <div class="bg-white rounded-lg shadow p-4">
+        <h3 class="text-base font-semibold text-gray-900 mb-2">Internship Details</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+                <p class="text-gray-600 text-xs font-medium">Company</p>
+                <p class="text-gray-900 text-sm font-semibold mt-0.5">{{ profile.company }}</p>
+            </div>
+            <div>
+                <p class="text-gray-600 text-xs font-medium">Department</p>
+                <p class="text-gray-900 text-sm font-semibold mt-0.5">{{ profile.department|default:"Not specified" }}</p>
+            </div>
+            <div>
+                <p class="text-gray-600 text-xs font-medium">Course</p>
+                <p class="text-gray-900 text-sm font-semibold mt-0.5">{{ profile.course }}</p>
+            </div>
+            <div>
+                <p class="text-gray-600 text-xs font-medium">Required Hours</p>
+                <p class="text-gray-900 text-sm font-semibold mt-0.5">{{ profile.required_hours }} hours</p>
+            </div>
+        </div>
+    </div>
 
+    <!-- Weekly Breakdown Card -->
+    <div class="bg-white rounded-lg shadow p-4">
+        <h3 class="text-base font-semibold text-gray-900 mb-3">This Week's Hours</h3>
+        <div class="grid grid-cols-7 gap-1">
+            {% for day, hours in weekly_breakdown.items %}
+            <div class="text-center">
+                <p class="text-gray-600 text-xs font-medium mb-1">{{ day }}</p>
+                <div class="bg-blue-100 rounded-lg p-2 min-h-10 flex items-center justify-center">
+                    <p class="text-sm font-bold text-blue-600">{{ hours|floatformat:1 }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
 
     <!-- Recent Logs -->
     {% if recent_logs %}
@@ -136,7 +204,7 @@
             <p class="text-3xl mb-4"><i class="fas fa-gear text-gray-600"></i></p>
             <h2 class="text-2xl font-bold text-gray-900">Admin Dashboard</h2>
             <p class="text-gray-600 mt-2">Manage system users and settings</p>
-            <a href="/admin/" class="inline-block mt-4 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+            <a href="/admin/" class="inline-block mt-4 px-6 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 transition">
                 Go to Admin Panel
             </a>
         </div>

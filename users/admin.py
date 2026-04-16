@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
-from .models import CustomUser, InternProfile, SupervisorProfile, AdminProfile
+from .models import CustomUser, InternProfile, SupervisorProfile, AdminProfile, DaySchedule
 
 
 class CustomUserAdmin(UserAdmin):
@@ -48,6 +48,15 @@ class SupervisorProfileAdmin(admin.ModelAdmin):
 class AdminProfileAdmin(admin.ModelAdmin):
     """Admin interface for AdminProfile model."""
     list_display = ('user',)
+    search_fields = ('user__email', 'user__first_name')
+    readonly_fields = ('created_at', 'updated_at')
+
+
+@admin.register(DaySchedule)
+class DayScheduleAdmin(admin.ModelAdmin):
+    """Admin interface for DaySchedule model."""
+    list_display = ('user', 'day_of_week', 'is_working_day', 'start_time', 'end_time')
+    list_filter = ('day_of_week', 'is_working_day')
     search_fields = ('user__email', 'user__first_name')
     readonly_fields = ('created_at', 'updated_at')
 

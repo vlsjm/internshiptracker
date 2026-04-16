@@ -303,7 +303,10 @@ templates/
 │   └── log_detail.html
 └── reports/
     ├── dashboard.html
-    └── generate_summary.html
+    ├── generate_journal.html
+    ├── generate_timesheet.html
+    ├── timesheet_view.html
+    └── view_report.html
 ```
 
 ### Best Practices
